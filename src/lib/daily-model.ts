@@ -273,7 +273,8 @@ export function materialize(store: DailyStore, today: string) {
 }
 export function visibleOn(row: Occurrence, date: string, today: string) {
   if (row.task.recurrence === "weekly" && row.status === "pending")
-    return row.date <= date
+    // A weekly occurrence expires when its next cycle starts; retain it for history.
+    return row.date <= date && date < addDays(row.scheduledDate, 7)
   if (row.task.recurrence !== "once") return row.date === date
   if (row.status === "pending") return date === today && !row.task.paused
   return row.date === date

@@ -299,7 +299,7 @@ test("a weekly routine is materialized once a week, never once a day", () => {
       `${date} must have no denominator for a weekly routine`,
     )
 })
-  test("weekly pending routines stay visible until completed, then return next week", () => {
+  test("weekly pending routines expire at the next cycle without accumulating", () => {
     const d = store()
     d.tasks[0].recurrence = "weekly"
     d.tasks[0].versions[0].spec.recurrence = "weekly"
@@ -308,7 +308,15 @@ test("a weekly routine is materialized once a week, never once a day", () => {
 
     assert.equal(visibleOn(first, "2026-03-01", "2026-03-01"), true)
     assert.equal(visibleOn(first, "2026-03-07", "2026-03-07"), true)
-    assert.equal(visibleOn(first, "2026-03-10", "2026-03-10"), true)
+    assert.equal(visibleOn(first, "2026-03-08", "2026-03-08"), false)
+    assert.equal(visibleOn(first, "2026-03-10", "2026-03-10"), false)
+
+    materialize(d, "2026-03-15")
+    const current = Object.values(d.occurrences).filter((r) =>
+      r.taskId === "t" && visibleOn(r, "2026-03-16", "2026-03-16"))
+    assert.deepEqual(current.map((r) => r.scheduledDate), ["2026-03-15"])
+    assert.equal(first.status, "pending")
+    assert.equal(visibleOn(first, "2026-03-07", "2026-03-16"), true)
 
     changeOccurrence(first, "completed", new Date("2026-03-04T12:00:00Z"))
     assert.equal(visibleOn(first, "2026-03-04", "2026-03-04"), false)
