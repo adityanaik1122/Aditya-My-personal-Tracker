@@ -1,6 +1,7 @@
 export type VideoProvider = "youtube" | "google-drive" | "other"
 
 export type MainCategory =
+  | "Study Plan v3"
   | "After Effects"
   | "Illustrator"
   | "Drawing"
@@ -22,6 +23,7 @@ export type MainCategory =
   | "Language Learning"
 
 export const mainCategories: MainCategory[] = [
+  "Study Plan v3",
   "After Effects",
   "Illustrator",
   "Drawing",
@@ -93,7 +95,70 @@ const youtubePlaylist = (playlistId: string): VideoSource => ({
   playlistId,
 })
 
+const lesson = (id: string, title: string, videoId: string): Lesson => ({
+  id,
+  title,
+  duration: "YouTube video",
+  completed: false,
+  video: youtubeVideo(videoId),
+})
+
 export const courses: Course[] = [
+  {
+    // Only the YouTube videos the Dec 2026 skills quiz showed are still needed.
+    // Angular and Spring Boot are Udemy courses and are linked from the routines.
+    id: "study-plan-v3-december",
+    title: "Study Plan v3: December 2026 gaps",
+    description:
+      "Only the videos my skills quiz showed I still need: Java gaps, marketing and DaVinci editing. Later: references for the January-February projects.",
+    instructor: "Personal library",
+    category: "Study Plan v3",
+    thumbnail: "/course-thumbnails/design.svg",
+    totalLessons: 13,
+    completedLessons: 0,
+    progress: 0,
+    duration: "Dec 2026 - Feb 2027",
+    isFavorite: false,
+    sections: [
+      {
+        id: "v3-java-gaps",
+        title: "Java gaps (December)",
+        lessons: [
+          lesson("v3-java-interfaces", "Interfaces (vs abstract classes)", "-mhGFKDtHdE"),
+          lesson("v3-java-collections", "Collections: List, Set, Map", "XcofUykyNUo"),
+          lesson("v3-java-hashmap", "HashMap internals", "SFHz-ooV2WY"),
+        ],
+      },
+      {
+        id: "v3-marketing",
+        title: "Performance marketing (December)",
+        lessons: [
+          lesson("v3-mkt-course", "Performance marketing full course (skim)", "Bt-0wTf_j4c"),
+          lesson("v3-mkt-facebook", "Facebook Ads crash course", "9R7bqvE03cY"),
+        ],
+      },
+      {
+        id: "v3-editing",
+        title: "DaVinci editing (December)",
+        lessons: [
+          lesson("v3-edit-grading", "DaVinci colour grading process", "oPG-JmKGP3k"),
+          lesson("v3-edit-colour", "Colour grading basics", "Gz_QzBdHDYc"),
+          lesson("v3-edit-fusion", "Motion graphics in DaVinci (Fusion)", "6D2rR-28so4"),
+        ],
+      },
+      {
+        id: "v3-project-reference",
+        title: "Project references (January-February, watch only when stuck)",
+        lessons: [
+          lesson("v3-ref-jwt", "Spring Security and JWT project", "oGhc5Z-WJSw"),
+          lesson("v3-ref-git", "Git and GitHub crash course", "mAFoROnOfHs"),
+          lesson("v3-ref-junit", "JUnit 5 crash course", "flpmSXVTqBI"),
+          lesson("v3-ref-mockito", "Mockito", "kTb2FyX40oM"),
+          lesson("v3-ref-docker", "Docker one-shot", "exSJpJvIPs"),
+        ],
+      },
+    ],
+  },
   {
     id: "python-course-01",
     title: "Python Courses",
