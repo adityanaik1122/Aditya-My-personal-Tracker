@@ -30,8 +30,13 @@ export default function CourseHeader({ course }: { course: Course }) {
           </Link>
         )}
       </div>
-      <div className="order-1 flex aspect-video items-end overflow-hidden rounded-xl border bg-gradient-to-br from-slate-900 via-slate-700 to-slate-500 p-6 text-white shadow-sm lg:order-2">
-        <span className="text-7xl font-semibold tracking-tight opacity-80">{course.category.slice(0, 1)}</span>
+      <div className="relative order-1 flex aspect-video items-end overflow-hidden rounded-xl border bg-gradient-to-br from-slate-900 via-slate-700 to-slate-500 p-6 text-white shadow-sm lg:order-2">
+        {course.thumbnail.startsWith("https://") ? (
+          // eslint-disable-next-line @next/next/no-img-element -- YouTube thumbnail
+          <img src={course.thumbnail.replace("mqdefault", "hqdefault")} alt="" className="absolute inset-0 size-full object-cover" />
+        ) : (
+          <span className="text-7xl font-semibold tracking-tight opacity-80">{course.category.slice(0, 1)}</span>
+        )}
       </div>
     </section>
   )
