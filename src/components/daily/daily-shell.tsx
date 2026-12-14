@@ -17,7 +17,6 @@ const navigation = [
   { href: "/resources", label: "Country resources", icon: Globe2 },
   { href: "/study", label: "Study plan", icon: BookOpen },
   { href: "/insights", label: "Consistency", icon: ChartNoAxesCombined },
-  { href: "/settings", label: "Reminders", icon: Bell },
   { href: "/courses", label: "Course library", icon: Library },
 ]
 export default function DailyShell({

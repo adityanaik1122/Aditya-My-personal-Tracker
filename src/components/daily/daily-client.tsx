@@ -175,7 +175,7 @@ export default function DailyClient({
       "Make it yours",
       "Your time zone, morning reminder, and Home Screen setup.",
     ],
-    resources: ["Country resources", "Keep useful links organized by country."],
+    resources: ["Country resources", "Job sites, government portals, housing links and useful videos for Germany and the UAE."],
   }
   return (
     <div className="space-y-8">
