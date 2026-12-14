@@ -36,7 +36,7 @@ export default function DailyShell({
     { href: "/#continue-watching", label: "Continue watching" },
   ]
   return (
-    <div className="min-h-dvh bg-[#f6f7f4] text-zinc-900">
+    <div className="min-h-dvh bg-[var(--week-bg)] text-zinc-900">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3">Skip to content</a>
       <header className="border-b border-black/5 bg-white/90">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">

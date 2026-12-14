@@ -154,3 +154,28 @@
     @apply font-sans;
   }
 }
+
+/* Weekly colour theme: a script in layout.tsx sets data-week-theme from the ISO week
+   (Asia/Kolkata). The app's accent is Tailwind's emerald scale, so each theme remaps it. */
+:root { --week-bg: #f6f7f4; }
+html[data-week-theme="sky"] { --week-bg: #f3f8fb; --primary: #0c4a6e; --ring: #0369a1;
+  --color-emerald-50: #f0f9ff; --color-emerald-100: #e0f2fe; --color-emerald-200: #bae6fd; --color-emerald-300: #7dd3fc; --color-emerald-400: #38bdf8; --color-emerald-500: #0ea5e9;
+  --color-emerald-600: #0284c7; --color-emerald-700: #0369a1; --color-emerald-800: #075985; --color-emerald-900: #0c4a6e; --color-emerald-950: #082f49; }
+html[data-week-theme="violet"] { --week-bg: #f7f5fb; --primary: #4c1d95; --ring: #6d28d9;
+  --color-emerald-50: #f5f3ff; --color-emerald-100: #ede9fe; --color-emerald-200: #ddd6fe; --color-emerald-300: #c4b5fd; --color-emerald-400: #a78bfa; --color-emerald-500: #8b5cf6;
+  --color-emerald-600: #7c3aed; --color-emerald-700: #6d28d9; --color-emerald-800: #5b21b6; --color-emerald-900: #4c1d95; --color-emerald-950: #2e1065; }
+html[data-week-theme="rose"] { --week-bg: #fbf5f6; --primary: #881337; --ring: #be123c;
+  --color-emerald-50: #fff1f2; --color-emerald-100: #ffe4e6; --color-emerald-200: #fecdd3; --color-emerald-300: #fda4af; --color-emerald-400: #fb7185; --color-emerald-500: #f43f5e;
+  --color-emerald-600: #e11d48; --color-emerald-700: #be123c; --color-emerald-800: #9f1239; --color-emerald-900: #881337; --color-emerald-950: #4c0519; }
+html[data-week-theme="amber"] { --week-bg: #fbf8f1; --primary: #78350f; --ring: #b45309;
+  --color-emerald-50: #fffbeb; --color-emerald-100: #fef3c7; --color-emerald-200: #fde68a; --color-emerald-300: #fcd34d; --color-emerald-400: #fbbf24; --color-emerald-500: #f59e0b;
+  --color-emerald-600: #d97706; --color-emerald-700: #b45309; --color-emerald-800: #92400e; --color-emerald-900: #78350f; --color-emerald-950: #451a03; }
+html[data-week-theme="indigo"] { --week-bg: #f5f6fb; --primary: #312e81; --ring: #4338ca;
+  --color-emerald-50: #eef2ff; --color-emerald-100: #e0e7ff; --color-emerald-200: #c7d2fe; --color-emerald-300: #a5b4fc; --color-emerald-400: #818cf8; --color-emerald-500: #6366f1;
+  --color-emerald-600: #4f46e5; --color-emerald-700: #4338ca; --color-emerald-800: #3730a3; --color-emerald-900: #312e81; --color-emerald-950: #1e1b4b; }
+html[data-week-theme="teal"] { --week-bg: #f2f8f7; --primary: #134e4a; --ring: #0f766e;
+  --color-emerald-50: #f0fdfa; --color-emerald-100: #ccfbf1; --color-emerald-200: #99f6e4; --color-emerald-300: #5eead4; --color-emerald-400: #2dd4bf; --color-emerald-500: #14b8a6;
+  --color-emerald-600: #0d9488; --color-emerald-700: #0f766e; --color-emerald-800: #115e59; --color-emerald-900: #134e4a; --color-emerald-950: #042f2e; }
+html[data-week-theme="fuchsia"] { --week-bg: #faf5fb; --primary: #701a75; --ring: #a21caf;
+  --color-emerald-50: #fdf4ff; --color-emerald-100: #fae8ff; --color-emerald-200: #f5d0fe; --color-emerald-300: #f0abfc; --color-emerald-400: #e879f9; --color-emerald-500: #d946ef;
+  --color-emerald-600: #c026d3; --color-emerald-700: #a21caf; --color-emerald-800: #86198f; --color-emerald-900: #701a75; --color-emerald-950: #4a044e; }
