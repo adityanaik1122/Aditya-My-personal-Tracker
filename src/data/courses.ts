@@ -569,7 +569,13 @@ const baseCourses: Course[] = [
 ]
 
 // Study Plan v3 first, then my YouTube library (grouped by theme), then older courses.
-export const courses: Course[] = [baseCourses[0], ...youtubeLibrary, ...baseCourses.slice(1)]
+// Courses without a picture use their first YouTube video's thumbnail.
+const withThumbnail = (course: Course): Course => {
+  if (course.thumbnail.startsWith("https://")) return course
+  const first = course.sections.flatMap((section) => section.lessons).find((lesson) => lesson.video.videoId)
+  return first ? { ...course, thumbnail: `https://i.ytimg.com/vi/${first.video.videoId}/mqdefault.jpg` } : course
+}
+export const courses: Course[] = [baseCourses[0], ...youtubeLibrary, ...baseCourses.slice(1)].map(withThumbnail)
 
 export const getCourseById = (courseId: string) =>
   courses.find((course) => course.id === courseId)
