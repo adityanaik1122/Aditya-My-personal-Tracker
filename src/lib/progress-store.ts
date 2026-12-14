@@ -8,13 +8,18 @@ import type { Course } from "@/data/courses"
 
 export interface ProgressStore {
   lessons: Record<string, LessonProgress>
+  favorites: string[]
 }
+
+const favoritesOf = (value: unknown) =>
+  Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : []
 
 export async function readProgressStore(): Promise<ProgressStore> {
   // Mutable progress must never be baked into prerendered pages.
   await connection()
   await requireSession()
-  return { lessons: (await readStore()).lessons }
+  const store = await readStore()
+  return { lessons: store.lessons, favorites: favoritesOf(store.favorites) }
 }
 
 export async function saveLessonProgress(
@@ -32,6 +37,15 @@ export async function saveLessonProgress(
   })
 }
 
+export async function saveFavorite(courseId: string, favorite: boolean) {
+  await requireSession()
+  return updateStore((store) => {
+    const current = favoritesOf(store.favorites).filter((id) => id !== courseId)
+    store.favorites = favorite ? [...current, courseId] : current
+    return store.favorites as string[]
+  })
+}
+
 export function applyProgress(course: Course, store: ProgressStore): Course {
   const sections = course.sections.map((section) => ({
     ...section,
@@ -45,6 +59,7 @@ export function applyProgress(course: Course, store: ProgressStore): Course {
 
   return {
     ...course,
+    isFavorite: store.favorites.includes(course.id),
     sections,
     completedLessons,
     progress: lessons.length === 0 ? 0 : Math.round((completedLessons / lessons.length) * 100),

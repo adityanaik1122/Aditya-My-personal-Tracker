@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 
-import { getLessonById } from "@/data/courses"
-import { readProgressStore, saveLessonProgress } from "@/lib/progress-store"
+import { getCourseById, getLessonById } from "@/data/courses"
+import { readProgressStore, saveFavorite, saveLessonProgress } from "@/lib/progress-store"
 import { authorize } from "@/lib/session"
 
 export async function GET() {
@@ -12,6 +12,11 @@ export async function GET() {
 export async function POST(request: Request) {
   const denied = await authorize(request); if (denied) return denied
   const body = await request.json().catch(() => null)
+  if (typeof body?.courseId === "string") {
+    if (typeof body.favorite !== "boolean" || !getCourseById(body.courseId))
+      return NextResponse.json({ error: "Invalid favorite payload." }, { status: 400 })
+    return NextResponse.json({ favorites: await saveFavorite(body.courseId, body.favorite) })
+  }
   const lessonId = typeof body?.lessonId === "string" ? body.lessonId : ""
   const completed = typeof body?.completed === "boolean" ? body.completed : undefined
   const positionSeconds = typeof body?.positionSeconds === "number" && Number.isFinite(body.positionSeconds) ? body.positionSeconds : undefined

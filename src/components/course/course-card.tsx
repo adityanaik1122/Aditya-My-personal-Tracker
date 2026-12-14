@@ -1,4 +1,5 @@
-import { BookOpen, Heart } from "lucide-react"
+import { BookOpen } from "lucide-react"
+import FavoriteButton from "./favorite-button"
 import Link from "next/link"
 
 import type { Course } from "@/data/courses"
@@ -41,9 +42,7 @@ export default function CourseCard({ course }: { course: Course }) {
             <h3 className="font-semibold leading-5 tracking-tight group-hover:underline group-hover:underline-offset-4">{course.title}</h3>
             <p className="mt-1 text-sm text-muted-foreground">{course.instructor}</p>
           </div>
-          <button type="button" aria-label={`${course.isFavorite ? "Remove" : "Add"} ${course.title} ${course.isFavorite ? "from" : "to"} favorites`} className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <Heart className={`size-4 ${course.isFavorite ? "fill-current text-foreground" : ""}`} aria-hidden="true" />
-          </button>
+          <FavoriteButton courseId={course.id} title={course.title} initial={course.isFavorite} />
         </div>
         <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
           <span className="flex items-center gap-1.5"><BookOpen className="size-3.5" aria-hidden="true" />{course.totalLessons} lessons</span>
