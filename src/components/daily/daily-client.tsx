@@ -22,6 +22,7 @@ import CategoryCard from "./category-card"
 import TopThree from "./top-three"
 import MoveTaskMenu from "./move-task-menu"
 import OccurrenceCard from "./occurrence-card"
+import { groupBySubject, isBacklog, BACKLOG_AFTER_DAYS } from "@/lib/plan-notes"
 import Study from "./study"
 import Insights from "./insights"
 import Resources from "./resources"
@@ -142,9 +143,12 @@ export default function DailyClient({
     }
   }
   const taskOrder = data.taskOrder ?? data.tasks.map((task) => task.id)
-  const rows = data.occurrences
+  const visible = data.occurrences
     .filter((r) => visibleOn(r, date, data.today))
     .sort((a, b) => taskOrder.indexOf(a.taskId) - taskOrder.indexOf(b.taskId))
+  // Old unfinished one-off tasks sit in a folded backlog and are not counted in today's checklist.
+  const backlog = visible.filter((r) => isBacklog(r, date))
+  const rows = visible.filter((r) => !isBacklog(r, date))
   const stats = summary(rows)
   const locked = busy || offline
   const orderedTasks = [...data.tasks].sort((a, b) => {
@@ -327,15 +331,31 @@ export default function DailyClient({
                     <Plus size={16} />{isRoutine ? "Add routine" : "Add task"}
                   </button>
                 </div>
-                {group.length === 0 && <p className="rounded-2xl border border-dashed p-6 text-sm text-zinc-500">{isRoutine ? "No routines scheduled for this date." : "No unfinished one-off tasks."}</p>}
+                {group.length === 0 && <p className="rounded-2xl border border-dashed p-6 text-sm text-zinc-500">{isRoutine ? "No routines scheduled for this date." : backlog.length ? "Nothing new. Older tasks wait in the backlog below." : "No unfinished one-off tasks."}</p>}
                 <div className="space-y-6">
-                  {data.categoryGroups[kind].map((category) => {
-                    const categoryRows = group.filter((row) => row.task.category === category)
-                    if (!categoryRows.length) return null
-                    return <CategoryCard key={`${date}-${category}`} name={category} total={categoryRows.length} completed={categoryRows.filter((row) => row.status === "completed").length}>
-                        {categoryRows.map((row) => <OccurrenceCard key={row.id} row={row} today={data.today} busy={locked} save={save} />)}
-                    </CategoryCard>
-                  })}
+                  {isRoutine
+                    ? groupBySubject(group).map(({ subject, rows: subjectRows }) => (
+                        <CategoryCard key={`${date}-${subject.label}`} name={subject.label} color={subject.color} total={subjectRows.length} completed={subjectRows.filter((row) => row.status === "completed").length}>
+                          {subjectRows.map((row) => <OccurrenceCard key={row.id} row={row} today={data.today} busy={locked} save={save} />)}
+                        </CategoryCard>
+                      ))
+                    : data.categoryGroups[kind].map((category) => {
+                        const categoryRows = group.filter((row) => row.task.category === category)
+                        if (!categoryRows.length) return null
+                        return <CategoryCard key={`${date}-${category}`} name={category} total={categoryRows.length} completed={categoryRows.filter((row) => row.status === "completed").length}>
+                            {categoryRows.map((row) => <OccurrenceCard key={row.id} row={row} today={data.today} busy={locked} save={save} />)}
+                        </CategoryCard>
+                      })}
+                  {!isRoutine && backlog.length > 0 && (
+                    <details className="rounded-2xl border border-dashed bg-white/60 p-4">
+                      <summary className="cursor-pointer text-sm font-semibold text-zinc-700">
+                        Backlog · {backlog.length} older {backlog.length === 1 ? "task" : "tasks"} (open more than {BACKLOG_AFTER_DAYS} days, not counted today)
+                      </summary>
+                      <div className="mt-3 space-y-3">
+                        {backlog.map((row) => <OccurrenceCard key={row.id} row={row} today={data.today} busy={locked} save={save} />)}
+                      </div>
+                    </details>
+                  )}
                 </div>
               </section>
             )

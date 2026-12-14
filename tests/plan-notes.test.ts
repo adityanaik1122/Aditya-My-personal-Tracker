@@ -32,3 +32,20 @@ test("subjects follow the study plan colours", () => {
   assert.equal(subjectOf("Interview prep + 10 job applications (v3)")?.label, "Java / IT")
   assert.equal(subjectOf("Check Email 817"), null)
 })
+
+import { groupBySubject, isBacklog } from "../src/lib/plan-notes"
+
+test("Today groups routines by subject with Java / IT first", () => {
+  const row = (title: string, priority = "normal") => ({ date: "2026-12-15", task: { title, notes: "", priority } })
+  const groups = groupBySubject([row("Client outreach: 5 personalised messages"), row("Angular course: today’s section (v3)"), row("Java Online Classes"), row("Mentor batch: 3 lectures (Java full stack)", "high"), row("Check Email 817")])
+  assert.deepEqual(groups.map((g) => g.subject.label), ["Java / IT", "Angular", "Income", "Other"])
+  assert.equal(groups[0].rows[0].task.title, "Mentor batch: 3 lectures (Java full stack)")
+})
+
+test("one-off tasks open more than a week fold into the backlog", () => {
+  const once = (scheduledDate: string, status = "pending") => ({ status, scheduledDate, task: { recurrence: "once" } })
+  assert.equal(isBacklog(once("2026-10-01"), "2026-12-15"), true)
+  assert.equal(isBacklog(once("2026-12-12"), "2026-12-15"), false)
+  assert.equal(isBacklog(once("2026-10-01", "completed"), "2026-12-15"), false)
+  assert.equal(isBacklog({ status: "pending", scheduledDate: "2026-10-01", task: { recurrence: "daily" } }, "2026-12-15"), false)
+})

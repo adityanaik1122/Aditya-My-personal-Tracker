@@ -73,3 +73,29 @@ export function subjectOf(title: string, todayLine = ""): Subject | null {
   if (mixed) return SUBJECTS.find(([, s]) => s.label === "Marketing")![1]
   return null
 }
+
+/** Order of subject groups on Today: the mentor lectures (Java / IT) come first. */
+export const SUBJECT_ORDER = ["Java / IT", "Angular", "Practice", "Editing", "Marketing", "DSA", "Income", "Review", "Health"]
+const OTHER: Subject = { label: "Other", color: "#71717a", soft: "#f4f4f5" }
+
+/** Groups routine rows by subject, in SUBJECT_ORDER, with priority tasks first in each group. */
+export function groupBySubject<T extends { date: string; task: { title: string; notes: string; priority: string } }>(rows: T[]) {
+  const groups = new Map<string, { subject: Subject; rows: T[] }>()
+  for (const row of rows) {
+    const subject = subjectOf(row.task.title, planForDate(row.task.notes, row.date)?.today) ?? OTHER
+    const group = groups.get(subject.label) ?? { subject, rows: [] }
+    group.rows.push(row)
+    groups.set(subject.label, group)
+  }
+  const rank = (label: string) => { const i = SUBJECT_ORDER.indexOf(label); return i < 0 ? SUBJECT_ORDER.length : i }
+  return [...groups.values()]
+    .sort((a, b) => rank(a.subject.label) - rank(b.subject.label))
+    .map((g) => ({ ...g, rows: [...g.rows].sort((a, b) => Number(b.task.priority === "high") - Number(a.task.priority === "high")) }))
+}
+
+/** One-off tasks still open a week after they were added move to a folded backlog. */
+export const BACKLOG_AFTER_DAYS = 7
+export function isBacklog(row: { status: string; scheduledDate: string; task: { recurrence: string } }, date: string) {
+  if (row.task.recurrence !== "once" || row.status !== "pending") return false
+  return (Date.parse(date) - Date.parse(row.scheduledDate)) / 864e5 > BACKLOG_AFTER_DAYS
+}
