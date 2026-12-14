@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ArrowUpRight, Clock3 } from "lucide-react"
 import { addDays, type Occurrence } from "@/lib/daily-model"
 import { Badge, Label, cadenceOf, field, button, primary, type Save } from "./daily-ui"
+import { planForDate, subjectOf } from "@/lib/plan-notes"
 export default function OccurrenceCard({
   row,
   today,
@@ -22,9 +23,13 @@ export default function OccurrenceCard({
     row.task.url || (row.task.courseId ? `/courses/${row.task.courseId}` : "")
   const cadence = cadenceOf(row.task)
   const oneOff = row.task.recurrence === "once"
+  // Study-plan notes list every day; show only this date's line, colour-coded by subject.
+  const plan = row.task.notes ? planForDate(row.task.notes, row.date) : null
+  const subject = subjectOf(row.task.title, plan?.today)
   return (
     <article
-      className={`rounded-2xl border bg-white p-4 sm:p-5 ${row.status === "completed" ? "border-emerald-200 bg-emerald-50/30!" : oneOff ? "border-l-4 border-l-amber-300 border-zinc-200/80" : "border-l-4 border-l-sky-300 border-zinc-200/80"}`}
+      className={`rounded-2xl border bg-white p-4 sm:p-5 ${row.status === "completed" ? "border-emerald-200 bg-emerald-50/30!" : subject ? "border-l-[6px] border-zinc-200/80" : oneOff ? "border-l-4 border-l-amber-300 border-zinc-200/80" : "border-l-4 border-l-sky-300 border-zinc-200/80"}`}
+      style={subject && row.status !== "completed" ? { borderLeftColor: subject.color } : undefined}
     >
       <div className="flex items-start gap-3 sm:gap-4">
         <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center">
@@ -50,6 +55,14 @@ export default function OccurrenceCard({
         </label>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
+            {subject && (
+              <span
+                className="rounded-full px-2.5 py-1 text-[11px] font-bold text-white"
+                style={{ background: subject.color }}
+              >
+                {subject.label}
+              </span>
+            )}
             <h3
               className={`pt-1 font-medium ${row.status === "completed" ? "text-zinc-500 line-through" : ""}`}
             >
@@ -70,7 +83,20 @@ export default function OccurrenceCard({
               {cadence.note}
             </p>
           )}
-          {row.task.notes && (
+          {plan ? (
+            <>
+              <p
+                className="mt-2 rounded-xl px-3 py-2 text-[15px] font-semibold leading-6"
+                style={{ background: subject?.soft ?? "#f4f4f5", color: subject?.color ?? "#3f3f46" }}
+              >
+                {plan.today ? `Today: ${plan.today}` : "Nothing from this plan today."}
+              </p>
+              <details className="mt-1 text-sm text-zinc-500">
+                <summary className="cursor-pointer py-1 text-xs">Full plan</summary>
+                <p className="whitespace-pre-wrap break-words leading-6">{row.task.notes}</p>
+              </details>
+            </>
+          ) : row.task.notes && (
             <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-zinc-500">
               {row.task.notes}
             </p>
