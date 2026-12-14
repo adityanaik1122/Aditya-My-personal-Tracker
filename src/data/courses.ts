@@ -1,6 +1,14 @@
+import { youtubeLibrary } from "./youtube-library"
+
 export type VideoProvider = "youtube" | "google-drive" | "other"
 
 export type MainCategory =
+  | "Now"
+  | "Creator study"
+  | "Topic ideas"
+  | "Interview prep"
+  | "Abroad prep"
+  | "Later"
   | "Study Plan v3"
   | "After Effects"
   | "Illustrator"
@@ -23,6 +31,12 @@ export type MainCategory =
   | "Language Learning"
 
 export const mainCategories: MainCategory[] = [
+  "Now",
+  "Creator study",
+  "Topic ideas",
+  "Interview prep",
+  "Abroad prep",
+  "Later",
   "Study Plan v3",
   "After Effects",
   "Illustrator",
@@ -103,7 +117,7 @@ const lesson = (id: string, title: string, videoId: string): Lesson => ({
   video: youtubeVideo(videoId),
 })
 
-export const courses: Course[] = [
+const baseCourses: Course[] = [
   {
     // Only the YouTube videos the Dec 2026 skills quiz showed are still needed.
     // Angular and Spring Boot are Udemy courses and are linked from the routines.
@@ -112,8 +126,8 @@ export const courses: Course[] = [
     description:
       "Only the videos my skills quiz showed I still need: Java gaps, marketing and DaVinci editing. Later: references for the January-February projects.",
     instructor: "Personal library",
-    category: "Study Plan v3",
-    thumbnail: "/course-thumbnails/design.svg",
+    category: "Now",
+    thumbnail: "https://i.ytimg.com/vi/oPG-JmKGP3k/mqdefault.jpg",
     totalLessons: 13,
     completedLessons: 0,
     progress: 0,
@@ -553,6 +567,9 @@ export const courses: Course[] = [
     ],
   },
 ]
+
+// Study Plan v3 first, then my YouTube library (grouped by theme), then older courses.
+export const courses: Course[] = [baseCourses[0], ...youtubeLibrary, ...baseCourses.slice(1)]
 
 export const getCourseById = (courseId: string) =>
   courses.find((course) => course.id === courseId)
