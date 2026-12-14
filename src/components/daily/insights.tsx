@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { addDays, summary, consistency, visibleOn } from "@/lib/daily-model"
+import { addDays, summary, consistency, visibleOn, FRESH_START } from "@/lib/daily-model"
 import type { DailyView } from "@/lib/daily-store"
 import { Badge, cadenceOf, type Catalog } from "./daily-ui"
 import ProgressRing from "./progress-ring"
@@ -10,7 +10,7 @@ export default function Insights({
   data: DailyView
   catalog: Catalog
 }) {
-  const rows = data.occurrences.filter((r) => r.date <= data.today && (r.task.recurrence !== "once" || r.status !== "pending"))
+  const rows = data.occurrences.filter((r) => r.date >= FRESH_START && r.date <= data.today && (r.task.recurrence !== "once" || r.status !== "pending"))
   const categories = data.categories
   const todayRows = data.occurrences.filter((r) => visibleOn(r, data.today, data.today))
   const routineRows = todayRows.filter((r) => r.task.recurrence !== "once")
@@ -36,13 +36,18 @@ export default function Insights({
   const windows = [
     { label: "Today", start: data.today },
     { label: "Last 7 days", start: addDays(data.today, -6) },
-    { label: "Last 30 days", start: addDays(data.today, -29) },
+    addDays(data.today, -29) < FRESH_START
+      ? { label: "Since fresh start (14 Dec)", start: FRESH_START }
+      : { label: "Last 30 days", start: addDays(data.today, -29) },
   ]
   const recent = Array.from({ length: 14 }, (_, i) =>
     addDays(data.today, i - 13),
   )
   return (
     <div className="space-y-8">
+      <p className="rounded-xl bg-white px-4 py-3 text-sm text-zinc-600 ring-1 ring-zinc-200">
+        Counting from your fresh start on 14 Dec 2026, when your plan became realistic. Earlier history is kept but not scored.
+      </p>
       <div className="grid gap-4 sm:grid-cols-3">
         {windows.map((w) => {
           const s = summary(rows.filter((r) => r.date >= w.start))

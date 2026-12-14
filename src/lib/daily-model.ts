@@ -279,6 +279,9 @@ export function visibleOn(row: Occurrence, date: string, today: string) {
   if (row.status === "pending") return date === today && !row.task.paused
   return row.date === date
 }
+// Fresh start: the Consistency page counts from this date. Earlier history stays stored
+// but was planned against an overloaded schedule (13.5 h/day), so it is not scored.
+export const FRESH_START = "2026-12-14"
 export function summary(rows: Occurrence[]) {
   const completed = rows.filter((r) => r.status === "completed").length
   const skipped = rows.filter((r) => r.status === "skipped").length
