@@ -19,12 +19,16 @@ export default function OccurrenceCard({
   const [moving, setMoving] = useState(false)
   const [celebrating, setCelebrating] = useState(false)
   const [target, setTarget] = useState(addDays(today, 1))
+  // Study-plan days link to a search for exactly that day's topic, not the whole course.
+  const plan = row.task.notes ? planForDate(row.task.notes, row.date) : null
+  const topicSearch = plan?.today
+    ? `https://www.youtube.com/results?search_query=${encodeURIComponent(`${plan.today.replace(/\+/g, " ")} tutorial`)}`
+    : ""
   const url =
-    row.task.url || (row.task.courseId ? `/courses/${row.task.courseId}` : "")
+    topicSearch || row.task.url || (row.task.courseId ? `/courses/${row.task.courseId}` : "")
   const cadence = cadenceOf(row.task)
   const oneOff = row.task.recurrence === "once"
   // Study-plan notes list every day; show only this date's line, colour-coded by subject.
-  const plan = row.task.notes ? planForDate(row.task.notes, row.date) : null
   const subject = subjectOf(row.task.title, plan?.today)
   return (
     <article
