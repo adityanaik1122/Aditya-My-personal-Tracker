@@ -4,6 +4,7 @@ import { courses } from "@/data/courses"
 import { updateStore } from "./store"
 import {
   addDays,
+  FRESH_START,
   visibleOn,
   changeOccurrence,
   deleteTask,
@@ -70,7 +71,11 @@ export function dailyView(daily: DailyStore, today: string) {
     deletedTasks: (daily.deletedTasks ?? []).filter((entry) => entry.expiresAt > Date.now()).map((entry) => ({ id: entry.task.id, title: entry.task.title, expiresAt: entry.expiresAt })),
     taskOrder: daily.taskOrder ?? daily.tasks.map((task) => task.id),
     resources: daily.resources ?? [],
-    occurrences: Object.values(daily.occurrences),
+    // Send only the window the app shows (fresh start to two weeks ahead) plus unfinished one-offs,
+    // so each page load does not download the whole history. Stored data is unchanged.
+    occurrences: Object.values(daily.occurrences).filter(
+      (r) => (r.date >= FRESH_START && r.date <= addDays(today, 14)) || (r.task.recurrence === "once" && r.status === "pending"),
+    ),
     coursePlans: daily.coursePlans,
     push: {
       configured: Boolean(
